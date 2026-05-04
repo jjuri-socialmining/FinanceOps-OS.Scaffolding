@@ -1,0 +1,20 @@
+{
+  "name": "financeops-os",
+  "version": "1.0.0",
+  "description": "Financial Operating System — Family · Personal Business · INC-ready",
+  "main": "web/js/finance.js",
+  "scripts": {
+    "dev": "npx live-server web --port=3000 --open=/index.html",
+    "init": "node scripts/init-instance.js",
+    "sync": "node scripts/parse-sheets.js",
+    "report": "node scripts/build-report.js",
+    "vault": "node scripts/generate-vault-notes.js",
+    "build": "node -e \"try{require('./web/js/finance.js'); console.log('✓ finance.js OK')}catch(e){console.error('✗',e.message); process.exit(1)}\"",
+    "validate": "node scripts/validate-instances.js"
+  },
+  "keywords": ["finance", "lean", "operations", "financeops", "WAT"],
+  "license": "MIT",
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}

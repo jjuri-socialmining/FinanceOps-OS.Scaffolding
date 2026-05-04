@@ -1,0 +1,49 @@
+:root {
+  --bg: #f8f7f4;
+  --surface: #ffffff;
+  --border: rgba(0,0,0,0.08);
+  --text: #1a1a18;
+  --muted: #6b6a65;
+  --hint: #9b9a95;
+  --green: #1D9E75;
+  --red: #E24B4A;
+  --amber: #EF9F27;
+  --blue: #3266ad;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#1a1a18; --surface:#242422; --border:rgba(255,255,255,0.08); --text:#f0efe8; --muted:#9b9a95; --hint:#6b6a65; }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+.app { max-width: 1000px; margin: 0 auto; padding: 0 1rem 2rem; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 0.5px solid var(--border); margin-bottom: 1.5rem; }
+.brand { font-size: 15px; font-weight: 500; letter-spacing: 0.05em; }
+.controls { display: flex; gap: 8px; }
+select { padding: 6px 10px; border: 0.5px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font-size: 13px; }
+.loading, .error { text-align: center; padding: 3rem; color: var(--muted); }
+.error { color: var(--red); }
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+.metric { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.metric-value { font-size: 22px; font-weight: 500; }
+.metric-sub { font-size: 11px; color: var(--hint); margin-top: 3px; }
+.green { color: var(--green); } .red { color: var(--red); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+.card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+.card-title { font-size: 13px; font-weight: 500; margin-bottom: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.thermo-score { font-size: 38px; font-weight: 500; margin-bottom: 6px; }
+.badge { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
+.thermo-bar { height: 10px; border-radius: 5px; background: linear-gradient(to right, #1D9E75 0%, #EF9F27 50%, #E24B4A 80%, #A32D2D 100%); position: relative; margin-bottom: 4px; }
+.thermo-fill { position: absolute; top: -5px; width: 4px; height: 20px; background: var(--text); border-radius: 2px; transform: translateX(-50%); }
+.thermo-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--hint); margin-bottom: 14px; }
+.factors { display: flex; flex-direction: column; gap: 6px; }
+.factor-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 0.5px solid var(--border); }
+.factor-row:last-child { border: none; }
+.due-item { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; }
+.due-item:last-child { border: none; }
+.due-icon { font-size: 14px; }
+.due-name { flex: 1; }
+.due-amount { font-weight: 500; }
+.due-days { color: var(--muted); font-size: 12px; min-width: 36px; text-align: right; }
+.empty { color: var(--hint); font-size: 13px; padding: 1rem 0; }

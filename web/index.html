@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINANCEOPS-OS</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">FINANCEOPS-OS</div>
+    <div class="controls">
+      <select id="instance-sel" onchange="loadInstance()">
+        <option value="family">Family</option>
+        <option value="personal-business">Personal Business</option>
+        <option value="inc">INC</option>
+      </select>
+      <select id="year-sel" onchange="loadInstance()"></select>
+      <select id="month-sel" onchange="loadInstance()">
+        <option value="0">Todo el año</option>
+        <option value="1">Enero</option><option value="2">Febrero</option>
+        <option value="3">Marzo</option><option value="4">Abril</option>
+        <option value="5">Mayo</option><option value="6">Junio</option>
+        <option value="7">Julio</option><option value="8">Agosto</option>
+        <option value="9">Septiembre</option><option value="10">Octubre</option>
+        <option value="11">Noviembre</option><option value="12">Diciembre</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="loading">Cargando instancia...</div>
+  </main>
+</div>
+
+<script src="js/finance.js"></script>
+<script src="js/risk.js"></script>
+<script src="js/charts.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+// Poblar años
+const yearSel = $('year-sel');
+for (let y = 2024; y <= 2027; y++) {
+  const o = document.createElement('option');
+  o.value = y; o.textContent = y;
+  if (y === new Date().getFullYear()) o.selected = true;
+  yearSel.appendChild(o);
+}
+
+async function loadInstance() {
+  const inst  = $('instance-sel').value;
+  const year  = parseInt($('year-sel').value);
+  const month = parseInt($('month-sel').value);
+
+  $('main').innerHTML = '<div class="loading">Cargando...</div>';
+
+  try {
+    await Finance.load(inst);
+    const summary = Finance.summary();
+    renderDashboard(summary, inst, year, month);
+  } catch(e) {
+    $('main').innerHTML = `<div class="error">Error cargando instancia '${inst}': ${e.message}</div>`;
+  }
+}
+
+function renderDashboard(s, inst, year, month) {
+  const r = s.risk;
+  const net = s.net;
+  const riskColor = r.score >= 70 ? '#E24B4A' : r.score >= 45 ? '#EF9F27' : r.score >= 20 ? '#EF9F27' : '#1D9E75';
+
+  $('main').innerHTML = `
+    <section class="metrics">
+      <div class="metric"><div class="metric-label">Ingresos proyectados</div><div class="metric-value green">$${s.projected_income.toLocaleString()}</div><div class="metric-sub">${inst}</div></div>
+      <div class="metric"><div class="metric-label">Egresos proyectados</div><div class="metric-value red">$${s.projected_expenses.toLocaleString()}</div><div class="metric-sub">mensuales</div></div>
+      <div class="metric"><div class="metric-label">Resultado neto</div><div class="metric-value" style="color:${net>=0?'#1D9E75':'#E24B4A'}">${net<0?'-':''}$${Math.abs(net).toLocaleString()}</div><div class="metric-sub">antes impuestos</div></div>
+      <div class="metric"><div class="metric-label">Riesgo</div><div class="metric-value" style="color:${riskColor}">${r.score}/100</div><div class="metric-sub">${r.level}</div></div>
+    </section>
+
+    <section class="grid2">
+      <div class="card">
+        <div class="card-title">Termómetro de riesgo</div>
+        <div class="thermo-score" style="color:${riskColor}">${r.score}<span style="font-size:16px;font-weight:400">/100</span></div>
+        <div class="badge" style="background:${riskColor}20;color:${riskColor}">Riesgo ${r.level}</div>
+        <div class="thermo-bar"><div class="thermo-fill" style="left:${r.score}%"></div></div>
+        <div class="thermo-labels"><span>Bajo</span><span>Moderado</span><span>Alto</span><span>Crítico</span></div>
+        <div class="factors">
+          ${factorRow('Margen neto', Math.round(r.margin*100)+'%', r.margin >= 0.2 ? 'ok' : r.margin >= 0.1 ? 'warn' : 'crit')}
+          ${factorRow('Cobertura I/E', r.coverage.toFixed(2)+'x', r.coverage >= 1.5 ? 'ok' : r.coverage >= 1.2 ? 'warn' : 'crit')}
+          ${factorRow('Ratio deuda', Math.round(r.debtRatio*100)+'%', r.debtRatio <= 0.2 ? 'ok' : r.debtRatio <= 0.3 ? 'warn' : 'crit')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Vencimientos próximos (7 días)</div>
+        ${s.due_soon.length
+          ? s.due_soon.map(d => `<div class="due-item">
+              <span class="due-icon">${d.urgency==='critical'?'🔴':d.urgency==='warning'?'🟡':'🟢'}</span>
+              <span class="due-name">${d.name}</span>
+              <span class="due-amount">$${d.amount.toLocaleString()} ${d.currency}</span>
+              <span class="due-days">en ${d.days_left}d</span>
+            </div>`).join('')
+          : '<div class="empty">Sin vencimientos próximos ✓</div>'
+        }
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Distribución de egresos</div>
+      <div style="height:220px"><canvas id="cat-chart"></canvas></div>
+    </section>
+  `;
+
+  // Gráfico de categorías
+  const cats = s.categories;
+  const labels = Object.keys(cats);
+  const values = Object.values(cats).map(v => Math.round(v));
+  const colors = ['#3266ad','#1D9E75','#EF9F27','#E24B4A','#534AB7','#D4537E','#639922','#888780'];
+
+  new Chart(document.getElementById('cat-chart'), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: values, backgroundColor: colors.slice(0, labels.length), borderWidth: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { font: { size: 12 } } } } }
+  });
+}
+
+function factorRow(label, val, status) {
+  const c = status === 'ok' ? '#1D9E75' : status === 'warn' ? '#EF9F27' : '#E24B4A';
+  const i = status === 'ok' ? '✓' : status === 'warn' ? '⚠' : '✗';
+  return `<div class="factor-row"><span>${label}</span><span style="color:${c};font-weight:500">${i} ${val}</span></div>`;
+}
+
+loadInstance();
+</script>
+</body>
+</html>

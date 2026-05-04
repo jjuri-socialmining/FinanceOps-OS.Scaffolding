@@ -1,0 +1,24 @@
+{
+  "instance": { "name": "family", "type": "family", "description": "Finanzas familiares" },
+  "currency": {
+    "base": "CAD",
+    "rates": { "USD_to_CAD": 1.43, "CLP_to_CAD": 0.00143, "EUR_to_CAD": 1.55 }
+  },
+  "accounts": {
+    "cards": [
+      { "id": "0164", "name": "Walmart",       "due_day": 3  },
+      { "id": "1171", "name": "Visa DM",        "due_day": null },
+      { "id": "2860", "name": "Triangle DM",    "due_day": null },
+      { "id": "3333", "name": "PC DM",          "due_day": null },
+      { "id": "2031", "name": "Visa Biz",       "due_day": 8  },
+      { "id": "1016", "name": "Scotia JJL",     "due_day": 14 },
+      { "id": "9258", "name": "Capital One DM", "due_day": 14 },
+      { "id": "9483", "name": "CIBC JJL",       "due_day": 21 },
+      { "id": "1293", "name": "Triangle",       "due_day": null },
+      { "id": "9441", "name": "Capital One",    "due_day": 18, "limit": 7500 }
+    ]
+  },
+  "tax": { "vat_rate": 0, "income_tax_rate": 0.25, "jurisdiction": "BC-Canada" },
+  "risk": { "emergency_fund_months": 3, "max_debt_to_income_ratio": 0.35 },
+  "google_sheet_id": "TU_SHEET_ID_AQUI"
+}

@@ -1,0 +1,8 @@
+{
+  "income": [
+    { "_example": true, "id": "source-001", "name": "Fuente de ingreso", "amount": 0, "currency": "CAD", "frequency": "monthly", "day": null, "category": "salary" }
+  ],
+  "expenses": [
+    { "_example": true, "id": "expense-001", "name": "Egreso recurrente", "amount": 0, "currency": "CAD", "frequency": "monthly", "day": null, "category": "housing" }
+  ]
+}

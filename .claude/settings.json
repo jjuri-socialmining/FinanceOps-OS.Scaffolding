@@ -1,0 +1,72 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Write(web/js/**)",
+      "Write(web/css/**)",
+      "Write(web/index.html)",
+      "Write(web/instances/*/config.json)",
+      "Write(web/instances/*/recurring.json)",
+      "Write(tools/**)",
+      "Write(scripts/**)",
+      "Write(templates/**)",
+      "Write(vault/FinanceOps/_templates/**)",
+      "Write(vault/FinanceOps/_instances/**)",
+      "Bash(npm:*)",
+      "Bash(node:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git branch:*)",
+      "Bash(git checkout:*)"
+    ],
+    "deny": [
+      "Write(vault/.obsidian/**)",
+      "Write(.github/workflows/**)",
+      "Write(web/instances/*/transactions.json)",
+      "Bash(rm -rf:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "branch=$(git branch --show-current 2>/dev/null); [ \"$branch\" != 'main' ] || echo '{\"message\": \"⚠ Editando en main — considera: git checkout -b feature/descripcion\"}' >&2",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write(web/js/finance.js)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"try{require('./web/js/finance.js'); console.log('✓ finance.js OK')}catch(e){console.error('✗ ERROR finance.js:', e.message); process.exit(1)}\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Write(tools/*.js)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -c \"$TOOL_PATH\" && echo '✓ Sintaxis OK'",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "env": {
+    "NODE_ENV": "development",
+    "FINANCEOPS_VERSION": "1.0.0"
+  }
+}

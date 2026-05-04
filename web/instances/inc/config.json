@@ -1,0 +1,8 @@
+{
+  "instance": { "name": "inc", "type": "inc", "description": "Corporación — pendiente de configurar" },
+  "currency": { "base": "CAD", "rates": { "USD_to_CAD": 1.43, "CLP_to_CAD": 0.00143, "EUR_to_CAD": 1.55 } },
+  "accounts": { "cards": [] },
+  "tax": { "vat_rate": 0.05, "income_tax_rate": 0.265, "jurisdiction": "BC-Canada" },
+  "risk": { "emergency_fund_months": 6, "max_debt_to_income_ratio": 0.25 },
+  "google_sheet_id": ""
+}

@@ -1,0 +1,29 @@
+name: Sync financial data
+
+on:
+  schedule:
+    - cron: '0 8 1 * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install
+      - name: Sync family instance
+        run: node scripts/parse-sheets.js --instance family
+        env:
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID_FAMILY }}
+      - name: Validate all instances
+        run: node scripts/validate-instances.js
+      - name: Commit updated data
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add web/instances/
+          git diff --staged --quiet || git commit -m "sync: datos $(date '+%Y-%m')"
+          git push

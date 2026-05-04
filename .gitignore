@@ -1,0 +1,21 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# Obsidian — sincronizar vault pero no conflictos internos
+vault/.obsidian/workspace.json
+vault/.obsidian/cache
+vault/.trash/
+
+# Datos sensibles — NUNCA subir
+.env
+.env.local
+*.key
+secrets/
+
+# Output de scripts
+scripts/output/
+
+# OS
+.DS_Store
+Thumbs.db
